@@ -89,6 +89,9 @@ def _edit(path: str, what: str, edit: Callable[..., Patch], *args: object) -> in
         problems = e.problems if isinstance(e, PatchError) else [str(e)]
         msg = f"{path}: cannot {what}"
         raise _listing(msg, problems) from None
+    except ArithmeticError:
+        msg = f"{path}: cannot {what}: a number is too large to compute with"
+        raise CliError(msg) from None
     sys.stdout.write(dumps(q))
     return 0
 
