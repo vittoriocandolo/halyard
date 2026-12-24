@@ -347,7 +347,7 @@ def saturate(alpha: ArrayLike, x: Floats) -> Floats:
     """Return S_α(x) = tanh(αx) / tanh α, odd by construction; the identity where α = 0. α broadcasts against x."""
     a = np.asarray(alpha, dtype=float)
     if not a.any():
-        return x
+        return np.broadcast_to(x, np.broadcast_shapes(a.shape, x.shape))
     driven = a > 0
     norm = np.tanh(np.where(driven, a, 1.0))  # the same tanh as below, so S(1) = 1 exactly
     out: Floats = np.where(driven, np.copysign(np.tanh(a * np.abs(x)), x) / norm, x)
