@@ -164,6 +164,10 @@ def test_drive_identities() -> None:
         assert np.all(np.abs(y) <= 1 / math.tanh(a) * (1 + 1e-15))
     x = np.linspace(-2, 2, 101)
     assert np.array_equal(voice.saturate(0.0, x), x)
+    # A column of drives gives a row each, whether or not every one of them is a bypass.
+    for alphas in ([0.0, 0.0], [0.0, 2.0]):
+        rows = voice.saturate(np.array(alphas)[:, None], x)
+        assert np.array_equal(rows, [voice.saturate(a, x) for a in alphas])
 
 
 def test_slope_and_curvature_are_the_derivatives() -> None:
