@@ -10,6 +10,7 @@ standard output or, with -o, to a file.
 from __future__ import annotations
 
 import argparse
+import io
 import math
 import sys
 import unicodedata
@@ -74,7 +75,7 @@ def _patch(path: str) -> Patch:
     try:
         return load(path)
     except OSError as e:
-        msg = f"{path}: {e.strerror}"
+        msg = f"{path}: {e.strerror or e}"
         raise CliError(msg) from None
     except PatchError as e:
         msg = f"{path}: invalid patch"
@@ -470,6 +471,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     _render_commands(sub)
     _edit_commands(sub)
     _play_commands(sub)
+    for stream in (sys.stdout, sys.stderr):  # not the ANSI code page and CRLF of a Windows redirect
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(encoding="utf-8", newline="\n")
     args = ap.parse_args(argv)
     if getattr(args, "bpm", None) is not None and not args.bpm > 0:
         ap.error("--bpm must be positive")
