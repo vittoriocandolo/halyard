@@ -34,7 +34,7 @@ damping, the second mode's level.
 
 ![The tone preset: its level over time and its spectrum](figures/tone.svg)
 
-[Listen to tone](audio/tone.wav) · `halyard init tone > tone.toml`
+[Listen to tone](audio/tone.wav) · `halyard init tone -o tone.toml`
 
 ```
 tuning   196.000 Hz, G3 +0.0 cents; modes 196.0, 312.2 Hz
@@ -116,7 +116,7 @@ A 1.15 glide, three modes, a 0.03 ms click to 18 kHz, and wires to 140 ms. Try: 
 
 ![The crack preset: its level over time and its spectrum](figures/crack.svg)
 
-[Listen to crack](audio/crack.wav) · `halyard init crack > crack.toml`
+[Listen to crack](audio/crack.wav) · `halyard init crack -o crack.toml`
 
 ```
 tuning   233.000 Hz, A#3 -0.6 cents; modes 233.0, 371.2, 497.7 Hz
@@ -199,7 +199,7 @@ layer's band and length.
 
 ![The fat preset: its level over time and its spectrum](figures/fat.svg)
 
-[Listen to fat](audio/fat.wav) · `halyard init fat > fat.toml`
+[Listen to fat](audio/fat.wav) · `halyard init fat -o fat.toml`
 
 ```
 tuning   165.000 Hz, E3 +2.0 cents; modes 165.0, 262.8, 352.4, 378.7 Hz
@@ -296,7 +296,7 @@ polarity    = 1
 
 ![The driven preset: its level over time and its spectrum](figures/driven.svg)
 
-[Listen to driven](audio/driven.wav) · `halyard init driven > driven.toml`
+[Listen to driven](audio/driven.wav) · `halyard init driven -o driven.toml`
 
 ```
 tuning   208.000 Hz, G#3 +2.9 cents; modes 208.0, 331.3, 444.3 Hz
@@ -379,7 +379,7 @@ layer.
 
 ![The clap preset: its level over time and its spectrum](figures/clap.svg)
 
-[Listen to clap](audio/clap.wav) · `halyard init clap > clap.toml`
+[Listen to clap](audio/clap.wav) · `halyard init clap -o clap.toml`
 
 ```
 tuning   200.000 Hz, G3 +35.0 cents (the body is silent)
@@ -466,7 +466,7 @@ One mode at 1.8 kHz and a 20 ms burst at 2–14 kHz, undriven. Try: the mode's t
 
 ![The snap preset: its level over time and its spectrum](figures/snap.svg)
 
-[Listen to snap](audio/snap.wav) · `halyard init snap > snap.toml`
+[Listen to snap](audio/snap.wav) · `halyard init snap -o snap.toml`
 
 ```
 tuning   1800.000 Hz, A6 +38.9 cents; modes 1800.0 Hz
@@ -535,7 +535,7 @@ ratio and level, the noise's length.
 
 ![The machine preset: its level over time and its spectrum](figures/machine.svg)
 
-[Listen to machine](audio/machine.wav) · `halyard init machine > machine.toml`
+[Listen to machine](audio/machine.wav) · `halyard init machine -o machine.toml`
 
 ```
 tuning   180.000 Hz, F#3 -47.4 cents; modes 180.0, 329.4 Hz
@@ -605,7 +605,7 @@ the noise's length.
 
 ![The house preset: its level over time and its spectrum](figures/house.svg)
 
-[Listen to house](audio/house.wav) · `halyard init house > house.toml`
+[Listen to house](audio/house.wav) · `halyard init house -o house.toml`
 
 ```
 tuning   200.000 Hz, G3 +35.0 cents; modes 200.0, 340.0 Hz
@@ -686,7 +686,7 @@ A train of bursts at 0.9–5 kHz to 74 ms and a tail to 90 ms, undriven. Try: `b
 
 ![The short-clap preset: its level over time and its spectrum](figures/short-clap.svg)
 
-[Listen to short-clap](audio/short-clap.wav) · `halyard init short-clap > short-clap.toml`
+[Listen to short-clap](audio/short-clap.wav) · `halyard init short-clap -o short-clap.toml`
 
 ```
 tuning   185.000 Hz, F#3 +0.0 cents (the body is silent)
@@ -769,7 +769,7 @@ A rim's two modes, 455 Hz and 1.67 kHz, and a 3 ms tick; no head. Try: the rim's
 
 ![The rim-click preset: its level over time and its spectrum](figures/rim-click.svg)
 
-[Listen to rim-click](audio/rim-click.wav) · `halyard init rim-click > rim-click.toml`
+[Listen to rim-click](audio/rim-click.wav) · `halyard init rim-click -o rim-click.toml`
 
 ```
 tuning   185.000 Hz, F#3 +0.0 cents (the body is silent); rim 1 455.0, 1667.0 Hz
@@ -851,7 +851,7 @@ and bands, the tail.
 
 ![The big-clap preset: its level over time and its spectrum](figures/big-clap.svg)
 
-[Listen to big-clap](audio/big-clap.wav) · `halyard init big-clap > big-clap.toml`
+[Listen to big-clap](audio/big-clap.wav) · `halyard init big-clap -o big-clap.toml`
 
 ```
 tuning   185.000 Hz, F#3 +0.0 cents (the body is silent)
@@ -960,7 +960,7 @@ Wires to 620 ms and a layer below 4.5 kHz to 540 ms. Try: the wires' length and 
 
 ![The long-snare preset: its level over time and its spectrum](figures/long-snare.svg)
 
-[Listen to long-snare](audio/long-snare.wav) · `halyard init long-snare > long-snare.toml`
+[Listen to long-snare](audio/long-snare.wav) · `halyard init long-snare -o long-snare.toml`
 
 ```
 tuning   210.000 Hz, G#3 +19.5 cents; modes 210.0, 334.5, 448.6 Hz
@@ -1054,7 +1054,7 @@ polarity    = 1
 
 ![The rimshot preset: its level over time and its spectrum](figures/rimshot.svg)
 
-[Listen to rimshot](audio/rimshot.wav) · `halyard init rimshot > rimshot.toml`
+[Listen to rimshot](audio/rimshot.wav) · `halyard init rimshot -o rimshot.toml`
 
 ```
 tuning   240.000 Hz, B3 -49.4 cents; modes 240.0, 382.3, 512.6 Hz; rim 1 1240.0, 2930.0, 5170.0, 7620.0 Hz
@@ -1154,7 +1154,7 @@ level.
 
 ![The cross-stick preset: its level over time and its spectrum](figures/cross-stick.svg)
 
-[Listen to cross-stick](audio/cross-stick.wav) · `halyard init cross-stick > cross-stick.toml`
+[Listen to cross-stick](audio/cross-stick.wav) · `halyard init cross-stick -o cross-stick.toml`
 
 ```
 tuning   260.000 Hz, C4 -10.8 cents; modes 260.0, 414.2 Hz; rim 1 520.0, 1150.0, 2380.0, 4100.0 Hz
@@ -1240,7 +1240,7 @@ A 300 ms brush sweep over a head 18 dB down, and wires gated by it. Try: the swe
 
 ![The brush preset: its level over time and its spectrum](figures/brush.svg)
 
-[Listen to brush](audio/brush.wav) · `halyard init brush > brush.toml`
+[Listen to brush](audio/brush.wav) · `halyard init brush -o brush.toml`
 
 ```
 tuning   200.000 Hz, G3 +35.0 cents; modes 200.0, 318.6 Hz
@@ -1326,7 +1326,7 @@ One mode falling three octaves to its tuning in 40 ms. Try: the glide's first ra
 
 ![The zap preset: its level over time and its spectrum](figures/zap.svg)
 
-[Listen to zap](audio/zap.wav) · `halyard init zap > zap.toml`
+[Listen to zap](audio/zap.wav) · `halyard init zap -o zap.toml`
 
 ```
 tuning   180.000 Hz, F#3 -47.4 cents; modes 180.0 Hz
@@ -1396,7 +1396,7 @@ bars, the sweep's start.
 
 ![The reverse preset: its level over time and its spectrum](figures/reverse.svg)
 
-[Listen to reverse](audio/reverse.wav) · `halyard init reverse > reverse.toml`
+[Listen to reverse](audio/reverse.wav) · `halyard init reverse -o reverse.toml`
 
 ```
 tuning   200.000 Hz, G3 +35.0 cents; modes 200.0, 318.6 Hz
@@ -1481,7 +1481,7 @@ Two modes and a brush whose band falls an octave in 150 ms. Try: how far the swe
 
 ![The closing preset: its level over time and its spectrum](figures/closing.svg)
 
-[Listen to closing](audio/closing.wav) · `halyard init closing > closing.toml`
+[Listen to closing](audio/closing.wav) · `halyard init closing -o closing.toml`
 
 ```
 tuning   220.000 Hz, A3 +0.0 cents; modes 220.0, 374.0 Hz

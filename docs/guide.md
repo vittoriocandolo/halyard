@@ -6,19 +6,19 @@ works, and the evidence for it, in [the design](design.md) and [the validation r
 
 ## The workflow
 
-1. **Start from the nearest preset.** `halyard init crack --tune D3 > snare.toml`. The eighteen presets are in the table
-   below. `--tune` takes a note name or a frequency; the patch stays in Hz.
+1. **Start from the nearest preset.** `halyard init crack --tune D3 -o snare.toml`. The eighteen presets are in the
+   table below. `--tune` takes a note name or a frequency; the patch stays in Hz.
 2. **Audition it over the track.** `halyard audition snare.toml --watch --bpm 92 --with loop.wav` plays the snare on
    beats 2 and 4 over your loop and re-renders every time you save the file. Edits take over at the next hit.
 3. **Match it against the sample it should replace.**
    `halyard audition snare.toml --watch --against reference.wav --blind` alternates your render with the sample, matched
    in loudness, in a random order that audition reveals when you stop it.
-4. **Derive softer layers.** `halyard softer snare.toml 8 > snare-8.toml`, and so on.
+4. **Derive softer layers.** `halyard softer snare.toml 8 -o snare-8.toml`, and so on.
 5. **Pack them with takes for the sampler.**
-   `halyard pack snare.toml snare-8.toml snare-16.toml snare-24.toml --takes 6 --out kit/`.
+   `halyard pack snare.toml snare-8.toml snare-16.toml snare-24.toml --takes 6 -o kit/`.
 
 Every file is exact and reproducible: `halyard extract` gives back the exact patch of any exported file, take included.
-It never prints text holding control characters, which no patch does and a terminal would act on.
+It never writes text holding control characters, which no patch does and a terminal would act on.
 
 ## The presets
 
@@ -53,8 +53,11 @@ the third knot of the second layer.
 
 ## Editing commands
 
-Each prints a complete patch; redirect it to a file. They rewrite points and never add parameters, so you can always
-keep editing the result by hand. They fail, and say why, rather than clamp.
+Each writes a complete patch: to standard output or, with `-o FILE`, as `init` and `extract` do too, to a file, as UTF-8
+with plain newlines. The file is written whole, once the edit has succeeded, so
+`halyard tune snare.toml F3 -o snare.toml` edits it in place, and an edit that fails leaves it as it was. On Windows,
+prefer `-o` to shell redirection: PowerShell re-encodes what it redirects. The commands rewrite points and never add
+parameters, so you can always keep editing the result by hand. They fail, and say why, rather than clamp.
 
 - **`halyard tune PATCH NOTE`** sets `tune_hz` from D3, F#3, Eb4 or a frequency in Hz. Modes, glide and rattle follow,
   being ratios.
@@ -198,8 +201,8 @@ render   86 ms
 
 ## Packs
 
-`halyard pack PATCH... --out DIR [--takes N] [--key K] [--level-match]` renders a multisample: each patch is one
-velocity layer, loudest first, and each gets N takes (take j of a layer plays its seed + j − 1).
+`halyard pack PATCH... -o DIR [--takes N] [--key K] [--level-match]` renders a multisample: each patch is one velocity
+layer, loudest first, and each gets N takes (take j of a layer plays its seed + j − 1).
 
 - The layers must share their output settings, and their loudness must fall from each layer to the next.
 - Every file of the pack shares one gain, so the layers keep their levels against each other.

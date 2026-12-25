@@ -3,7 +3,8 @@
 
 """Command line (docs/guide.md): halyard init | render | verify | extract | audition | pack.
 
-The editing commands, tune | stretch | bursts | softer | flam | roll | stack, print a complete, canonical patch.
+The editing commands, tune | stretch | bursts | softer | flam | roll | stack, write a complete, canonical patch, to
+standard output or, with -o, to a file.
 """
 
 from __future__ import annotations
@@ -80,24 +81,36 @@ def _patch(path: str) -> Patch:
         raise _listing(msg, e.problems) from None
 
 
-def _edit(path: str, what: str, edit: Callable[..., Patch], *args: object) -> int:
-    """Apply an editing command and print the patch, or say why it cannot be done."""
-    p = _patch(path)
+def _emit(text: str, out: str | None) -> None:
+    """Write `text` to the file `out`, as UTF-8 with its own newlines, or to standard output."""
+    if out is None:
+        sys.stdout.write(text)
+        return
     try:
-        q = edit(p, *args)
+        wav.save(out, text.encode("utf-8"))
+    except OSError as e:
+        msg = f"{out}: {e.strerror or e}"
+        raise CliError(msg) from None
+
+
+def _edit(args: argparse.Namespace, what: str, edit: Callable[..., Patch], *values: object) -> int:
+    """Apply an editing command and write the patch, or say why it cannot be done."""
+    p = _patch(args.patch)
+    try:
+        q = edit(p, *values)
     except (ValueError, PatchError) as e:
         problems = e.problems if isinstance(e, PatchError) else [str(e)]
-        msg = f"{path}: cannot {what}"
+        msg = f"{args.patch}: cannot {what}"
         raise _listing(msg, problems) from None
     except ArithmeticError:
-        msg = f"{path}: cannot {what}: a number is too large to compute with"
+        msg = f"{args.patch}: cannot {what}: a number is too large to compute with"
         raise CliError(msg) from None
-    sys.stdout.write(dumps(q))
+    _emit(dumps(q), args.out)
     return 0
 
 
 def cmd_init(args: argparse.Namespace) -> int:
-    """Print a preset, retuned when asked."""
+    """Write a preset, retuned when asked."""
     p = loads(preset_text(args.preset))
     if args.tune is not None:
         try:
@@ -106,46 +119,46 @@ def cmd_init(args: argparse.Namespace) -> int:
             problems = e.problems if isinstance(e, PatchError) else [str(e)]
             msg = f"--tune {args.tune}: cannot tune {args.preset}"
             raise _listing(msg, problems) from None
-    sys.stdout.write(dumps(p))
+    _emit(dumps(p), args.out)
     return 0
 
 
 def cmd_tune(args: argparse.Namespace) -> int:
-    """Print the patch retuned."""
-    return _edit(args.patch, f"tune to {args.note}", tune, args.note)
+    """Write the patch retuned."""
+    return _edit(args, f"tune to {args.note}", tune, args.note)
 
 
 def cmd_stretch(args: argparse.Namespace) -> int:
-    """Print the patch with its curves stretched."""
+    """Write the patch with its curves stretched."""
     what = f"stretch {' '.join(args.curves)} by {args.factor:g}"
-    return _edit(args.patch, what, stretch, args.curves, args.factor, args.after)
+    return _edit(args, what, stretch, args.curves, args.factor, args.after)
 
 
 def cmd_bursts(args: argparse.Namespace) -> int:
-    """Print the patch with a layer's shape rewritten as bursts."""
+    """Write the patch with a layer's shape rewritten as bursts."""
     train = Train(args.count, args.spacing, args.start, args.growth, args.rise, args.dip, args.taper, args.tail)
-    return _edit(args.patch, f"write bursts on {args.layer}", bursts, args.layer, train)
+    return _edit(args, f"write bursts on {args.layer}", bursts, args.layer, train)
 
 
 def cmd_softer(args: argparse.Namespace) -> int:
-    """Print the same drum struck softer."""
-    return _edit(args.patch, f"make it {args.db:g} dB softer", softer, args.db, args.glide, args.contact)
+    """Write the same drum struck softer."""
+    return _edit(args, f"make it {args.db:g} dB softer", softer, args.db, args.glide, args.contact)
 
 
 def cmd_stack(args: argparse.Namespace) -> int:
-    """Print one patch that sounds two: a snare and a clap, say."""
-    return _edit(args.patch, f"stack {args.other} on it", stack, _patch(args.other), args.db)
+    """Write one patch that sounds two: a snare and a clap, say."""
+    return _edit(args, f"stack {args.other} on it", stack, _patch(args.other), args.db)
 
 
 def cmd_roll(args: argparse.Namespace) -> int:
-    """Print the drum struck several times: a roll or a build."""
+    """Write the drum struck several times: a roll or a build."""
     r = Roll(args.count, args.spacing, args.growth, args.crescendo)
-    return _edit(args.patch, f"write a roll of {args.count} strokes", roll, r, args.glide, args.contact)
+    return _edit(args, f"write a roll of {args.count} strokes", roll, r, args.glide, args.contact)
 
 
 def cmd_flam(args: argparse.Namespace) -> int:
-    """Print the drum struck twice, a grace note before the main stroke."""
-    return _edit(args.patch, f"write a flam {args.gap:g} ms wide", flam, args.gap, args.grace, args.glide, args.contact)
+    """Write the drum struck twice, a grace note before the main stroke."""
+    return _edit(args, f"write a flam {args.gap:g} ms wide", flam, args.gap, args.grace, args.glide, args.contact)
 
 
 def take_paths(out: str, takes: int) -> list[Path]:
@@ -205,7 +218,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
 
 
 def cmd_extract(args: argparse.Namespace) -> int:
-    """Print the patch a WAV file embeds."""
+    """Write the patch a WAV file embeds."""
     try:
         found = wav.chunks(args.wav)
     except OSError as e:
@@ -222,9 +235,9 @@ def cmd_extract(args: argparse.Namespace) -> int:
         msg = f"{args.wav}: the embedded patch is damaged"
         raise CliError(msg)
     if controls := _controls(text):
-        msg = f"{args.wav}: the embedded patch holds control characters ({controls}), which no patch does; not printed"
+        msg = f"{args.wav}: the embedded patch holds control characters ({controls}), which no patch does; not written"
         raise CliError(msg)
-    sys.stdout.write(text)
+    _emit(text, args.out)
     return 0
 
 
@@ -232,7 +245,7 @@ def _controls(text: str) -> str:
     """Return the control characters in `text` other than tab and line ends, as code points, or "" for none.
 
     TOML allows none of C0 in a patch, and a terminal acts on them and on C1 rather than showing them, so text from a
-    file holding them is never printed.
+    file holding them is never written.
     """
     found = sorted({c for c in text if unicodedata.category(c) == "Cc" and c not in "\t\n\r"})
     return ", ".join(f"U+{ord(c):04X}" for c in found)
@@ -275,16 +288,23 @@ def _finite(text: str) -> float:
     return x
 
 
+def _output() -> argparse.ArgumentParser:
+    """Build the option of every command that writes a patch."""
+    p = argparse.ArgumentParser(add_help=False)
+    p.add_argument("-o", "--out", metavar="FILE", help="write to FILE instead of standard output")
+    return p
+
+
 def _render_commands(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     """Add the commands that start, render, check and read patches."""
-    p = sub.add_parser("init", help="print a complete starting patch")
+    p = sub.add_parser("init", parents=[_output()], help="write a complete starting patch")
     p.add_argument("preset", choices=PRESETS)
     p.add_argument("--tune", help="a note name such as D3 or F#3, or a frequency in Hz")
     p.set_defaults(run=cmd_init)
 
     p = sub.add_parser("render", help="render a patch, or a set of round-robin takes, to WAV")
     p.add_argument("patch")
-    p.add_argument("--out", required=True, help="the file; several takes are written as <stem>_rr<take>.wav")
+    p.add_argument("-o", "--out", required=True, help="the file; several takes are written as <stem>_rr<take>.wav")
     p.add_argument("--takes", type=int, default=1, help="round-robin takes: seeds seed, seed + 1, … (default 1)")
     p.add_argument("--level-match", action="store_true", help="scale each take to the loudness of the first")
     p.add_argument(
@@ -299,19 +319,21 @@ def _render_commands(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -
     p.add_argument("--takes", type=int, default=1)
     p.set_defaults(run=cmd_verify)
 
-    p = sub.add_parser("extract", help="print the patch embedded in an exported WAV")
+    p = sub.add_parser("extract", parents=[_output()], help="write the patch embedded in an exported WAV")
     p.add_argument("wav")
     p.set_defaults(run=cmd_extract)
 
 
 def _edit_commands(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
-    """Add the editing commands, which print a complete patch."""
-    p = sub.add_parser("tune", help="print the patch retuned to a note or frequency")
+    """Add the editing commands, which write a complete patch."""
+    p = sub.add_parser("tune", parents=[_output()], help="write the patch retuned to a note or frequency")
     p.add_argument("patch")
     p.add_argument("note", help="a note name such as D3 or F#3, or a frequency in Hz")
     p.set_defaults(run=cmd_tune)
 
-    p = sub.add_parser("stretch", help="print the patch with curves' knot times rescaled after their peaks")
+    p = sub.add_parser(
+        "stretch", parents=[_output()], help="write the patch with curves' knot times rescaled after their peaks"
+    )
     p.add_argument("patch")
     p.add_argument(
         "curves",
@@ -328,7 +350,9 @@ def _edit_commands(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     )
     p.set_defaults(run=cmd_stretch)
 
-    p = sub.add_parser("bursts", help="print the patch with a layer's shape rewritten as a clap train")
+    p = sub.add_parser(
+        "bursts", parents=[_output()], help="write the patch with a layer's shape rewritten as a clap train"
+    )
     p.add_argument("patch")
     p.add_argument("layer", help="the layer, such as noise[1]")
     p.add_argument("--count", type=int, required=True, help="bursts, 1 to 10")
@@ -347,14 +371,16 @@ def _edit_commands(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     p.add_argument("--tail", type=_finite, default=80.0, metavar="MS", help="the last burst's decay to 0 (default 80)")
     p.set_defaults(run=cmd_bursts)
 
-    p = sub.add_parser("softer", help="print the same drum struck DB softer")
+    p = sub.add_parser("softer", parents=[_output()], help="write the same drum struck DB softer")
     p.add_argument("patch")
     p.add_argument("db", type=_finite, metavar="DB")
     p.add_argument("--glide", type=_finite, default=2.0, help="the glide's exponent (default 2; 0 turns it off)")
     p.add_argument("--contact", type=_finite, default=0.2, help="the contact exponent (default 0.2; 0 turns it off)")
     p.set_defaults(run=cmd_softer)
 
-    p = sub.add_parser("flam", help="print the drum struck twice: a softer grace note, then the main stroke")
+    p = sub.add_parser(
+        "flam", parents=[_output()], help="write the drum struck twice: a softer grace note, then the main stroke"
+    )
     p.add_argument("patch")
     p.add_argument("--gap", type=_finite, required=True, metavar="MS", help="from the grace note to the main stroke")
     p.add_argument("--grace", type=_finite, default=12.0, metavar="DB", help="how much softer the grace (default 12)")
@@ -367,7 +393,9 @@ def _edit_commands(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     )
     p.set_defaults(run=cmd_flam)
 
-    p = sub.add_parser("roll", help="print the drum struck several times: a roll or a build, as ordinary knots")
+    p = sub.add_parser(
+        "roll", parents=[_output()], help="write the drum struck several times: a roll or a build, as ordinary knots"
+    )
     p.add_argument("patch")
     p.add_argument("--count", type=int, required=True, help="strokes, 2 to 16, as the 32 knots of a shape allow")
     p.add_argument("--spacing", type=_finite, required=True, metavar="MS", help="from the first stroke to the second")
@@ -393,7 +421,11 @@ def _edit_commands(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     p.add_argument("--contact", type=_finite, default=0.2, help="their contact exponent, as softer's (default 0.2)")
     p.set_defaults(run=cmd_roll)
 
-    p = sub.add_parser("stack", help="print one patch that sounds two, such as a snare and a clap, through one drive")
+    p = sub.add_parser(
+        "stack",
+        parents=[_output()],
+        help="write one patch that sounds two, such as a snare and a clap, through one drive",
+    )
     p.add_argument("patch", help="the patch whose body, drive, output and seed the stack keeps")
     p.add_argument("other", help="the patch whose sources join it")
     p.add_argument("--db", type=_finite, default=0.0, help="how much louder the other's sources (default 0)")
@@ -420,7 +452,7 @@ def _play_commands(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
 
     p = sub.add_parser("pack", help="render velocity layers with takes and an SFZ mapping")
     p.add_argument("patches", nargs="+", metavar="PATCH", help="one per velocity layer, loudest first")
-    p.add_argument("--out", required=True, metavar="DIR")
+    p.add_argument("-o", "--out", required=True, metavar="DIR")
     p.add_argument("--takes", type=int, default=1)
     p.add_argument("--key", type=int, default=None, help="the MIDI key (default 38, the GM snare; 39 for a clap)")
     p.add_argument("--level-match", action="store_true")

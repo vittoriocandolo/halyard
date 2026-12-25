@@ -124,7 +124,6 @@ def quick_start() -> list[str]:
 
 def test_the_quick_start_runs(
     tmp_path: Path,
-    capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Run every command of the README's quick start but audition, in order, each one succeeding."""
@@ -136,13 +135,7 @@ def test_the_quick_start_runs(
         words = shlex.split(command)[1:]
         if words[0] == "audition":  # it needs a sound device and your loop
             continue
-        out = None
-        if ">" in words:
-            words, out = words[: words.index(">")], words[words.index(">") + 1]
         assert cli.main(words) == 0, command
-        printed = capsys.readouterr().out
-        if out is not None:
-            (tmp_path / out).write_text(printed, encoding="utf-8")
     assert loads((tmp_path / "snare.toml").read_text(encoding="utf-8")).body.tune_hz == D3_HZ  # as it says
     assert any((tmp_path / "kit").glob("*.sfz"))
 

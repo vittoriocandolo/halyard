@@ -244,5 +244,5 @@ The parser refuses, listing every problem with its path:
 
 ## Canonical form
 
-The editing commands print a complete, canonical patch: every field, in a fixed order, with the standard comments.
+The editing commands write a complete, canonical patch: every field, in a fixed order, with the standard comments.
 Comments of your own are not kept. Paths count from 1 in parser messages, the report and the commands alike.

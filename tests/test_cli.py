@@ -272,6 +272,76 @@ def test_verify(capsys: pytest.CaptureFixture[str], example: Path) -> None:
 
 
 @pytest.mark.parametrize(
+    "command",
+    [
+        ["init", "crack", "--tune", "D3"],
+        ["tune", "PATCH", "D3"],
+        ["stretch", "PATCH", "all", "0.8"],
+        ["bursts", "PATCH", "noise[1]", "--count", "2", "--spacing", "11"],
+        ["softer", "PATCH", "6"],
+        ["flam", "PATCH", "--gap", "25"],
+        ["roll", "PATCH", "--count", "2", "--spacing", "80"],
+        ["stack", "PATCH", "CLAP"],
+    ],
+    ids=lambda command: command[0],
+)
+def test_a_patch_is_written_to_the_file_given_with_o(
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+    example: Path,
+    command: list[str],
+) -> None:
+    """Print a patch, then write it with -o and with --out, and find the same bytes in the file and nothing printed."""
+    paths = {"PATCH": example}
+    if "CLAP" in command:
+        clap = tmp_path / "clap.toml"
+        clap.write_text(cli.preset_text("clap"), encoding="utf-8")
+        paths["CLAP"] = clap
+    args = [paths.get(word, word) for word in command]
+    code, printed, _ = run(capsys, *args)
+    assert code == 0
+    for option in ("-o", "--out"):
+        out = tmp_path / f"written{option}.toml"
+        assert run(capsys, *args, option, out) == (0, "", "")
+        assert out.read_bytes() == printed.encode("utf-8")
+
+
+def test_a_patch_is_edited_in_place_only_once_the_edit_succeeds(
+    capsys: pytest.CaptureFixture[str],
+    example: Path,
+) -> None:
+    """Refuse an edit written over its own patch, leaving the file as it was, then make one."""
+    before = example.read_bytes()
+    code, out, err = run(capsys, "tune", example, "H9", "-o", example)
+    assert (code, out) == (BAD_INPUT, "")
+    assert err.startswith(f"{example}: cannot ")
+    assert example.read_bytes() == before
+    _, edited, _ = run(capsys, "tune", example, "F3")
+    assert run(capsys, "tune", example, "F3", "-o", example) == (0, "", "")
+    assert example.read_text(encoding="utf-8") == edited
+
+
+def test_a_patch_is_extracted_to_a_file_as_it_was_written(
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+    example: Path,
+) -> None:
+    """Render with -o, extract with -o, and find in the file what extract prints."""
+    sound, patch = tmp_path / "x.wav", tmp_path / "x.toml"
+    assert run(capsys, "render", example, "-o", sound)[0] == 0
+    _, printed, _ = run(capsys, "extract", sound)
+    assert run(capsys, "extract", sound, "-o", patch) == (0, "", "")
+    assert patch.read_bytes() == printed.encode("utf-8")
+
+
+def test_a_patch_that_cannot_be_written_is_named(capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
+    """Write into a folder that does not exist, and be told which file could not be written."""
+    missing = tmp_path / "nowhere" / "x.toml"
+    preset = cli.PRESETS[0]
+    assert run(capsys, "init", preset, "-o", missing) == (BAD_INPUT, "", f"{missing}: No such file or directory\n")
+
+
+@pytest.mark.parametrize(
     ("body", "message"),
     [
         pytest.param(b"{", "the embedded patch is damaged", id="unclosed"),
@@ -285,7 +355,7 @@ def test_verify(capsys: pytest.CaptureFixture[str], example: Path) -> None:
         pytest.param(b'{"patch": "# snare\\u009b2J"}', "holds control characters (U+009B)", id="csi"),
     ],
 )
-def test_extract_prints_only_an_intact_patch(
+def test_extract_writes_only_an_intact_patch(
     capsys: pytest.CaptureFixture[str],
     tmp_path: Path,
     body: bytes,

@@ -30,7 +30,7 @@ names never select hidden algorithms. The [gallery](docs/presets.md) shows each 
 - **Rims and brushes.** Up to two rims of modes at their own frequencies, which the tuning and the glide leave alone,
   for rimshots and cross-sticks; and a brush, a layer whose band sweeps while it sounds.
 - **Played, in plain knots.** `softer` strikes the same drum softer, its level, glide, rises and top moving together;
-  `bursts`, `flam`, `roll` and `stack` write claps, grace notes, rolls and layered hits. Each prints a complete patch of
+  `bursts`, `flam`, `roll` and `stack` write claps, grace notes, rolls and layered hits. Each writes a complete patch of
   ordinary knots, with no hidden parameter.
 - **Aliasing, reported.** Every report says whether the render lies inside the validated domain, what dominates its
   aliasing and how much more drive it stands. `halyard verify` measures any patch against a reference rendered at 128
@@ -60,25 +60,25 @@ distribution, for example `sudo apt install libportaudio2`. Leave out `[audition
 ## Quick start
 
 ```
-halyard init crack --tune D3 > snare.toml               # a complete starting patch (writes tune_hz = 146.832)
+halyard init crack --tune D3 -o snare.toml              # a complete starting patch (writes tune_hz = 146.832)
 halyard audition snare.toml --watch --bpm 92 --with loop.wav     # on the backbeat, over the track's loop
 halyard audition snare.toml --watch --against reference.wav --blind
-halyard render snare.toml --out snare.wav --takes 8      # round-robin takes snare_rr1.wav … snare_rr8.wav
+halyard render snare.toml -o snare.wav --takes 8         # round-robin takes snare_rr1.wav … snare_rr8.wav
 halyard verify snare.toml --takes 8                      # each take against its reference render
-halyard extract snare_rr3.wav > take3.toml               # the exact patch of any exported file
-halyard tune snare.toml F3 > snare-f3.toml               # retune: modes, glide and rattle follow
-halyard stretch snare.toml all 0.8 > tight.toml          # fit every shape to a tempo
-halyard init clap > clap.toml
-halyard bursts clap.toml 'noise[1]' --count 4 --spacing 11 > clap-4.toml   # a clap train as ordinary knots
-halyard softer snare.toml 12 > snare-12.toml             # the same drum struck 12 dB softer
-halyard softer snare.toml 24 > snare-24.toml
-halyard flam snare.toml --gap 25 > flam.toml             # a grace note 12 dB softer, 25 ms ahead
-halyard roll snare.toml --count 4 --spacing 60 --crescendo 9 > roll.toml   # four strokes, louder to the last
-halyard stack snare.toml clap.toml --db -4 > layered.toml   # a snare and a clap, one patch, one drive
-halyard pack snare.toml snare-12.toml snare-24.toml --takes 6 --out kit/
+halyard extract snare_rr3.wav -o take3.toml              # the exact patch of any exported file
+halyard tune snare.toml F3 -o snare-f3.toml              # retune: modes, glide and rattle follow
+halyard stretch snare.toml all 0.8 -o tight.toml         # fit every shape to a tempo
+halyard init clap -o clap.toml
+halyard bursts clap.toml 'noise[1]' --count 4 --spacing 11 -o clap-4.toml  # a clap train as ordinary knots
+halyard softer snare.toml 12 -o snare-12.toml            # the same drum struck 12 dB softer
+halyard softer snare.toml 24 -o snare-24.toml
+halyard flam snare.toml --gap 25 -o flam.toml            # a grace note 12 dB softer, 25 ms ahead
+halyard roll snare.toml --count 4 --spacing 60 --crescendo 9 -o roll.toml  # four strokes, louder to the last
+halyard stack snare.toml clap.toml --db -4 -o layered.toml  # a snare and a clap, one patch, one drive
+halyard pack snare.toml snare-12.toml snare-24.toml --takes 6 -o kit/
 ```
 
-A test runs these commands, all but `audition`, in this order. The editing commands print a complete, canonical patch
+A test runs these commands, all but `audition`, in this order. The editing commands write a complete, canonical patch
 and never add a parameter, so every change is visible and can be edited further. Knots, layers and modes are numbered
 from 1, as the parser's messages and the report number them: `noise[2].amp[3].ms` is the time of the third knot of the
 second layer. Every command is also a Python function; the guide's [From Python](docs/guide.md#from-python) shows them,
