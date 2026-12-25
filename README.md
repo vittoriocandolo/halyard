@@ -81,8 +81,8 @@ halyard pack snare.toml snare-12.toml snare-24.toml --takes 6 -o kit/
 A test runs these commands, all but `audition`, in this order. The editing commands write a complete, canonical patch
 and never add a parameter, so every change is visible and can be edited further. Knots, layers and modes are numbered
 from 1, as the parser's messages and the report number them: `noise[2].amp[3].ms` is the time of the third knot of the
-second layer. Every command is also a Python function; the guide's [From Python](docs/guide.md#from-python) shows them,
-in examples a test runs.
+second layer. Every command is also a Python function; the guide's [Python API](docs/guide.md#python-api) shows them, in
+examples a test runs.
 
 `halyard render` prints what it made:
 

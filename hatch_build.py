@@ -1,52 +1,30 @@
 # Copyright (C) 2026 Vittorio Candolo
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Give the package the README with its relative links made absolute, so they work on PyPI too.
-
-On the repository the README links to `docs/guide.md` and shows `docs/figures/crack.svg`; on PyPI those would lead
-nowhere. At build time links point to the repository's page for the file, images to the file itself, both at the
-release's tag, v<version>, so a release's page on PyPI shows that release's documentation even after later ones change
-it.
-"""
+"""Build hook: the README that PyPI shows, its links made absolute by tools/readme.py, at the version's tag."""
 
 from __future__ import annotations
 
-import re
+import importlib.util
 from pathlib import Path
 from typing import Any, override
 
 from hatchling.metadata.plugin.interface import MetadataHookInterface
 
-LINK = re.compile(r"(?P<bang>!?)\[(?P<text>[^\]]*)\]\((?P<target>[^)\s]+)\)")
-
-
-def absolute(text: str, repository: str, ref: str) -> str:
-    """Return markdown with every relative link made absolute: pages to the repository, images to the raw file."""
-    owner_repo = repository.removeprefix("https://github.com/").rstrip("/")
-
-    def link(m: re.Match[str]) -> str:
-        target = m["target"]
-        if target.startswith(("http://", "https://", "mailto:", "#")):
-            return m[0]
-        if m["bang"]:
-            url = f"https://raw.githubusercontent.com/{owner_repo}/{ref}/{target}"
-        else:
-            url = f"https://github.com/{owner_repo}/blob/{ref}/{target}"
-        return f"{m['bang']}[{m['text']}]({url})"
-
-    return LINK.sub(link, text)
-
 
 class ReadmeHook(MetadataHookInterface):
-    """Hatchling's metadata hook: the README, its links absolute."""
-
-    PLUGIN_NAME = "custom"
+    """Fill the dynamic readme: README.md, with its links pointing at the repository at tag v<version>."""
 
     @override
     def update(self, metadata: dict[str, Any]) -> None:
-        """Set the package's long description, its links at the tag v<version>."""
-        text = (Path(self.root) / "README.md").read_text(encoding="utf-8")
-        metadata["readme"] = {
-            "content-type": "text/markdown",
-            "text": absolute(text, metadata["urls"]["Repository"], f"v{metadata['version']}"),
-        }
+        """Set the readme from README.md and [project.urls] Repository."""
+        root = Path(self.root)
+        spec = importlib.util.spec_from_file_location("readme", root / "tools" / "readme.py")
+        if spec is None or spec.loader is None:
+            msg = "tools/readme.py is missing"
+            raise RuntimeError(msg)
+        readme = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(readme)
+        text = (root / "README.md").read_text(encoding="utf-8")
+        repository, ref = metadata["urls"]["Repository"], f"v{metadata['version']}"
+        metadata["readme"] = {"content-type": "text/markdown", "text": readme.absolute(text, repository, ref)}

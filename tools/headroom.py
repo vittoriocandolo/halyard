@@ -144,7 +144,7 @@ def run(args: argparse.Namespace) -> None:
         Path(out).open("a", newline="", encoding="utf-8") as f,
         ProcessPoolExecutor(max_workers=args.workers, initializer=cores.share, initargs=(args.workers,)) as pool,
     ):
-        w = csv.DictWriter(f, FIELDS)
+        w = csv.DictWriter(f, FIELDS, lineterminator="\n")
         if fresh:
             w.writeheader()
         for i, row in enumerate(pool.map(run_one, jobs, chunksize=1)):
