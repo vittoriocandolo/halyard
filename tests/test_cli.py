@@ -429,6 +429,15 @@ def test_a_reader_that_goes_away_ends_the_command_quietly(monkeypatch: pytest.Mo
     assert errors.closed
 
 
+def test_what_is_printed_is_utf_8_on_every_console(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Print a patch as UTF-8 with plain newlines, on the code page and CRLF of a Windows redirect."""
+    printed = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(printed, encoding="cp1252", newline="\r\n"))
+    assert cli.main(["init", "crack"]) == 0
+    sys.stdout.flush()
+    assert printed.getvalue() == dumps(loads(cli.preset_text("crack"))).encode("utf-8")
+
+
 def test_the_command_says_its_version(capsys: pytest.CaptureFixture[str]) -> None:
     """Say the version, as the package declares it."""
     with pytest.raises(SystemExit) as e:
