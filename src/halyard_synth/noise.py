@@ -80,7 +80,8 @@ def coefficients(seed: int) -> tuple[Floats, Floats]:
 def band_power(lo: float, hi: float) -> Floats:
     """Return |H(f_k)|² for the band with half-power points lo and hi."""
     f = np.arange(1, COMPONENTS + 1, dtype=float)
-    return 1.0 / ((1.0 + (lo / f) ** 4) * (1.0 + (f / hi) ** 4))
+    power: Floats = 1.0 / ((1.0 + (lo / f) ** 4) * (1.0 + (f / hi) ** 4))
+    return power
 
 
 @functools.lru_cache(maxsize=32)
@@ -206,4 +207,5 @@ def dither(seed: int, count: int) -> Floats:
     _check_seed(seed)
     stream = hashlib.shake_256(DITHER_KEY + seed.to_bytes(8, "little")).digest(8 * count)
     u = np.frombuffer(stream, dtype="<u4").reshape(count, 2).astype(float) * 2.0**-32
-    return u[:, 0] - u[:, 1]
+    out: Floats = u[:, 0] - u[:, 1]
+    return out
