@@ -6,14 +6,17 @@
 import re
 import runpy
 import shlex
+import tomllib
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from docs import build
 from halyard_synth import cli
 from halyard_synth.patch import loads
-from tools import balance
+from hatch_build import ReadmeHook
+from tools import balance, readme
 
 from .conftest import EXAMPLE
 
@@ -25,6 +28,12 @@ PYTHON_EXAMPLES = 4  # in the user guide, at least
 QUICK_START = 10  # commands in the README's quick start, at least
 D3_HZ = 146.832
 REPORT = re.compile(r"```\n(tuning .*?)```", re.DOTALL)
+
+
+@pytest.fixture
+def read_pyproject() -> dict[str, Any]:
+    """Return the project's pyproject.toml, parsed."""
+    return tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
 
 
 def test_the_generated_docs_are_current(tmp_path: Path) -> None:
@@ -111,6 +120,37 @@ def test_the_example_report_is_what_the_code_prints(page: Path) -> None:
 def test_the_documented_example_is_the_tests_example() -> None:
     """Find the patch reference's example the one the tests use."""
     assert loads(example()) == loads(EXAMPLE)
+
+
+def test_the_readme_on_pypi_links_into_the_repository_at_the_release(read_pyproject: dict[str, Any]) -> None:
+    """Fill the package's readme as the build does, and find its links absolute, at the tag, each to a file there is."""
+    project = read_pyproject["project"]
+    metadata: dict[str, Any] = {"urls": project["urls"], "version": project["version"]}
+    ReadmeHook(str(ROOT), {}).update(metadata)
+    assert metadata["readme"]["content-type"] == "text/markdown"
+    repository, tag = project["urls"]["Repository"], f"v{project['version']}"
+    page = f"{repository}/blob/{tag}/"
+    raw = f"{repository.replace('https://github.com/', 'https://raw.githubusercontent.com/')}/{tag}/"
+    found = LINK.findall(metadata["readme"]["text"])
+    assert all(t.startswith(("https://", "#")) for t in found)
+    pages = [t.removeprefix(page).partition("#")[0] for t in found if t.startswith(page)]
+    media = [t.removeprefix(raw) for t in found if t.startswith(raw)]
+    assert "docs/guide.md" in pages
+    assert any(t.startswith("docs/figures/") for t in media)
+    assert not [t for t in pages + media if not (ROOT / t).exists()]
+    assert not [t for t in pages if t.endswith(readme.MEDIA)]
+    assert all(url.startswith(repository) for url in project["urls"].values())
+
+
+def test_a_readmes_web_links_and_anchors_stay_as_they_are() -> None:
+    """Point pages at the repository and media at the raw files, and leave web addresses and anchors alone."""
+    text = "[guide](docs/guide.md) ![fig](docs/figures/a.svg) [a sound](docs/audio/a.wav)"
+    alone = "[the web](https://example.org/x.md) [here](#install) <mailto:someone@example.org>"
+    assert readme.absolute(f"{text} {alone}", "https://github.com/someone/drum", "v1.2.3") == (
+        "[guide](https://github.com/someone/drum/blob/v1.2.3/docs/guide.md) "
+        "![fig](https://raw.githubusercontent.com/someone/drum/v1.2.3/docs/figures/a.svg) "
+        f"[a sound](https://raw.githubusercontent.com/someone/drum/v1.2.3/docs/audio/a.wav) {alone}"
+    )
 
 
 def quick_start() -> list[str]:

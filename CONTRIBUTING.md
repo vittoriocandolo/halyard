@@ -80,10 +80,18 @@ uv run --group fuzz python fuzz/wav.py -max_total_time=120
 
 ## Documentation
 
-The figures, the sounds and the presets' gallery in `docs/` are generated from the code: `uv run python -m docs.build`
-writes them, and a test fails when any is out of date, as when a change to the sound or to a preset changes what they
-show. The gallery describes each preset by the user guide's table of presets, so a new preset needs a row there. The
-README's quick start runs as a test, and its example report must be what the code prints.
+The figures in `docs/figures`, the sounds in `docs/audio` and the gallery `docs/presets.md` are generated from the code:
+
+```
+uv run python -m docs.build          # write them
+uv run python -m docs.build --check  # list what is out of date, and fail if any is
+```
+
+CI runs the check. Commit them with the change that alters them, and keep the documentation in `docs/` and the README
+true to the code. The gallery describes each preset by the user guide's table of presets, so a new preset needs a row
+there. The tests check that every link in the documentation leads somewhere, that the generated files are current, that
+the README's quick start runs, and that its example report is what the code prints. On PyPI the README's links point
+into the repository at the release's tag (`hatch_build.py`).
 
 ## Measurements
 
@@ -102,8 +110,6 @@ uv run python -m tools.bench                     # render time and memory on thi
 uv run python -m tools.sfz_players prepare DIR   # a pack and notes; then tools/sfz_players.sh DIR (Docker)
 uv run python -m tools.sfz_players check DIR     # and what sfizz and liquidsfz played
 uv run python -m tools.golden                    # regenerate golden renders (a deliberate sound change only)
-uv run python -m docs.build                      # the figures, sounds and gallery in docs/, from the code
-uv run python -m docs.build --check              # what is out of date (a test checks it too)
 ```
 
 ## Frozen filters

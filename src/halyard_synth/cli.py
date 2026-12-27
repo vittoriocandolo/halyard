@@ -196,13 +196,13 @@ def cmd_render(args: argparse.Namespace) -> int:
     if FORMATS[p.output.format] is not None:
         msg = (
             f"not written: the peak is {db(report.peak):+.4f} dBFS, above {p.output.format}'s ceiling of "
-            f"{db(report.ceiling):.4f} dBFS, which keeps 2 LSB for dither. Lower output.db by at least "
-            f"{db(report.peak / report.ceiling):.4f} dB."
+            f"{db(report.ceiling):.4f} dBFS, which keeps 2 LSB for dither; lower output.db by at least "
+            f"{db(report.peak / report.ceiling):.4f} dB"
         )
         raise CliError(msg, 1)
     msg = (
-        f"not written: the peak is {db(report.peak):+.2f} dBFS. Lower output.db by at least "
-        f"{db(report.peak):.2f} dB, or pass --allow-over to write a float file with overs."
+        f"not written: the peak is {db(report.peak):+.2f} dBFS; lower output.db by at least "
+        f"{db(report.peak):.2f} dB, or pass --allow-over to write a float file with overs"
     )
     raise CliError(msg, 1)
 

@@ -280,7 +280,7 @@ for `tech-house` and 138 for `trance`, by `tools/balance.py`, which a test holds
 | 2 | bad input: an invalid patch, a file that cannot be read or written, or bad arguments |
 | 130 | interrupted with Ctrl+C |
 
-## From Python
+## Python API
 
 Everything the commands do is a function of the package, `halyard_synth`. Patches are frozen dataclasses that check
 themselves when made, so an edit that leaves the valid domain raises `PatchError` with every problem's path, as the
