@@ -32,10 +32,11 @@ The first public release. The presets' voicing may change in later versions, and
   the swept `zap`, `reverse` and `closing`.
 - Patches in TOML, read as UTF-8 or UTF-16, with every field required, every problem reported with its field path, and a
   canonical form.
-- Editing commands that print a complete patch: `tune` to a note or a frequency, `stretch` of chosen curves, `bursts`
-  that write a clap train as ordinary knots, `softer`, the same drum struck softer, `flam`, a softer grace note before
-  the main stroke, `roll`, the drum struck in turn with a crescendo and a speeding up, also as ordinary knots, and
-  `stack`, two hits such as a snare and a clap in one patch through one drive.
+- Editing commands that write a complete patch, to standard output or with `-o` to a file: `tune` to a note or a
+  frequency, `stretch` of chosen curves, `bursts` that write a clap train as ordinary knots, `softer`, the same drum
+  struck softer, `flam`, a softer grace note before the main stroke, `roll`, the drum struck in turn with a crescendo
+  and a speeding up, also as ordinary knots, and `stack`, two hits such as a snare and a clap in one patch through one
+  drive.
 - Exports at 44.1, 48, 88.2, 96, 176.4 and 192 kHz, as float32 or as 24- or 16-bit PCM with seeded TPDF dither, at a
   gain, a sample peak or a true peak, with the root key in a `smpl` chunk and the patch and its provenance in a `snar`
   chunk, which `halyard extract` gives back. Overs are reported, never clipped.

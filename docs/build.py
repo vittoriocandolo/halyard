@@ -432,7 +432,7 @@ def gallery() -> str:
             "",
             f"![The {name} preset: its level over time and its spectrum](figures/{name}.svg)",
             "",
-            f"[Listen to {name}](audio/{name}.wav) · `halyard init {name} > {name}.toml`",
+            f"[Listen to {name}](audio/{name}.wav) · `halyard init {name} -o {name}.toml`",
             "",
             "```",
             report_text(p),
