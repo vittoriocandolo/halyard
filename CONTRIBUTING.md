@@ -98,18 +98,20 @@ into the repository at the release's tag (`hatch_build.py`).
 The tools behind [the validation record](docs/validation.md), each run with `python -m`:
 
 ```
-uv run pytest                                    # the full suite (about a minute)
-uv run python -m tools.design_decimator --check
+uv run pytest                                       # the full suite (about a minute)
+uv run python -m tools.design_decimator --check     # fresh designs of the decimators against the shipped
 uv run python -m tools.grid run --k 32 --workers 6  # the adversarial grid, about 10 minutes; a brush's
-                                                    # references hold up to seven tables of 98–197 MB, so 6 fit in 16 GB
+                                                    # references hold up to seven tables of 98–197 MB, so 6
+                                                    # workers fit in 16 GB
 uv run python -m tools.grid analyse docs/grid/k16.csv docs/grid/k32.csv
-uv run python -m tools.headroom run --dense      # the report's drive headroom against full renders (about 20 minutes on 12 cores)
+uv run python -m tools.headroom run --dense         # the report's drive headroom against full renders
+                                                    # (about 20 minutes on 12 cores)
 uv run python -m tools.headroom analyse docs/grid/headroom.csv
-uv run python -m tools.presets                # the eighteen presets over seeds 1–16
-uv run python -m tools.bench                     # render time and memory on this machine
-uv run python -m tools.sfz_players prepare DIR   # a pack and notes; then tools/sfz_players.sh DIR (Docker)
-uv run python -m tools.sfz_players check DIR     # and what sfizz and liquidsfz played
-uv run python -m tools.golden                    # regenerate golden renders (a deliberate sound change only)
+uv run python -m tools.presets                      # the eighteen presets over seeds 1–16
+uv run python -m tools.bench                        # render time and memory on this machine
+uv run python -m tools.sfz_players prepare DIR      # a pack and notes; then tools/sfz_players.sh DIR (Docker)
+uv run python -m tools.sfz_players check DIR        # and what sfizz and liquidsfz played
+uv run python -m tools.golden                       # regenerate golden renders (a deliberate sound change only)
 ```
 
 ## Frozen filters
