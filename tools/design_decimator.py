@@ -47,9 +47,7 @@ ATTENUATION_DB = 116.0
 N_FFT = 2**20
 BASES = (44100, 48000)
 SHIPPED_K = (16, 32, 64)
-SPEC_DB = (
-    1e-4  # a fresh design's passband and stopband agree with the shipped one's to this, ten times finer than stated
-)
+SPEC_DB = 1e-4  # how close a fresh design's passband and stopband must come to the shipped one's
 DATA = Path(__file__).resolve().parent.parent / "src" / "halyard_synth" / "data"
 
 
