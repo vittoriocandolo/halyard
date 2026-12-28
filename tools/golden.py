@@ -10,20 +10,26 @@ Regenerate them only for a deliberate change to the sound, and say so in the com
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from halyard_synth.cli import PRESETS, preset_text
 from halyard_synth.patch import loads
 from halyard_synth.render import export, render_takes
 from tools import say
 
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
 GOLDEN = Path(__file__).resolve().parent.parent / "tests" / "golden"
 TAKES = 2  # two takes each, so the seeds of a set are pinned too
 
 
-def main() -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     """Render and write every preset's golden takes."""
+    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args(argv)
     GOLDEN.mkdir(parents=True, exist_ok=True)
     for name in PRESETS:
         p = loads(preset_text(name))

@@ -16,8 +16,10 @@ from halyard_synth import wav
 from halyard_synth.cli import PRESETS, preset_text
 from halyard_synth.patch import loads
 from halyard_synth.render import render_takes
+from tools import golden as tool
 from tools.golden import TAKES
 
+BAD_USAGE = 2  # the exit status for arguments the tool does not know
 GOLDEN = Path(__file__).parent / "golden"
 ROUNDING = 1e-6  # float32 output, rounded on another platform or library version
 
@@ -37,3 +39,10 @@ def test_golden(name: str) -> None:
         assert golden.rate == report.sample_rate
         assert a.size == golden.samples.size
         assert np.max(np.abs(a - golden.samples)) <= ROUNDING
+
+
+def test_an_unknown_option_is_refused_before_anything_is_written() -> None:
+    """Refuse an unknown option, where to go on would replace the golden renders."""
+    with pytest.raises(SystemExit) as refused:
+        tool.main(["--unknown"])
+    assert refused.value.code == BAD_USAGE
