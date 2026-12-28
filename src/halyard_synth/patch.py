@@ -1222,7 +1222,13 @@ def _lengthen_rises(knots: Knots, factor: Decimal) -> Knots:
     return tuple((float(t), v) for t, (_, v) in zip(new, knots, strict=True))
 
 
-def softer(p: Patch, db: float, glide: float = 2.0, contact: float = 0.2) -> Patch:
+# How a softer strike changes the drum, as powers of v, the strike's gain (docs/design.md: Struck softer).
+DEFAULT_GLIDE = 2.0  # the glide's excess over 1 follows the vibration's energy
+DEFAULT_CONTACT = 0.2  # rises and upper band edges follow Hertz's contact law
+DEFAULT_GRACE_DB = 12.0  # how much softer a flam's grace note is
+
+
+def softer(p: Patch, db: float, glide: float = DEFAULT_GLIDE, contact: float = DEFAULT_CONTACT) -> Patch:
     """Return the same drum struck `db` softer, by the three rules of docs/design.md: Struck softer.
 
     With v = 10^(−db/20):
@@ -1281,7 +1287,13 @@ def _struck_glide(pitch: Knots, v: float, glide: float) -> Knots:
     return tuple((ms, float(round(1 + (_dec(r) - 1) * scale, 6))) for ms, r in pitch)
 
 
-def flam(p: Patch, gap_ms: float, grace_db: float = 12.0, glide: float = 2.0, contact: float = 0.2) -> Patch:
+def flam(
+    p: Patch,
+    gap_ms: float,
+    grace_db: float = DEFAULT_GRACE_DB,
+    glide: float = DEFAULT_GLIDE,
+    contact: float = DEFAULT_CONTACT,
+) -> Patch:
     """Return the drum struck twice: a grace note `grace_db` softer, then the main stroke `gap_ms` later.
 
     Two strokes, as `strokes` writes them: the grace is the drum struck softer by softer's rules, its level in its
@@ -1306,7 +1318,7 @@ class Roll:
     crescendo: float = 0.0  # dB softer the first stroke is than the last, the strokes between in even steps
 
 
-def roll(p: Patch, r: Roll, glide: float = 2.0, contact: float = 0.2) -> Patch:
+def roll(p: Patch, r: Roll, glide: float = DEFAULT_GLIDE, contact: float = DEFAULT_CONTACT) -> Patch:
     """Return the drum struck `r.count` times, a roll or a build, as `strokes` writes it, by softer's rules."""
     problems = _Problems()
     count: object = r.count
@@ -1332,8 +1344,8 @@ def roll(p: Patch, r: Roll, glide: float = 2.0, contact: float = 0.2) -> Patch:
 def strokes(
     p: Patch,
     hits: Sequence[tuple[float, float]],
-    glide: float = 2.0,
-    contact: float = 0.2,
+    glide: float = DEFAULT_GLIDE,
+    contact: float = DEFAULT_CONTACT,
     *,
     name: str = "--crescendo",
 ) -> Patch:

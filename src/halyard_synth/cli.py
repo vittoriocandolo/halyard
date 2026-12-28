@@ -21,7 +21,25 @@ from typing import TYPE_CHECKING
 from . import __version__, wav
 from .audition import Settings, audition
 from .pack import Options, pack
-from .patch import Patch, PatchError, Roll, Train, bursts, dumps, flam, load, loads, roll, softer, stack, stretch, tune
+from .patch import (
+    DEFAULT_CONTACT,
+    DEFAULT_GLIDE,
+    DEFAULT_GRACE_DB,
+    Patch,
+    PatchError,
+    Roll,
+    Train,
+    bursts,
+    dumps,
+    flam,
+    load,
+    loads,
+    roll,
+    softer,
+    stack,
+    stretch,
+    tune,
+)
 from .reference import verify
 from .render import FORMATS, RenderError, db, export, render_takes
 
@@ -358,25 +376,56 @@ def _edit_commands(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     p.add_argument("layer", help="the layer, such as noise[1]")
     p.add_argument("--count", type=int, required=True, help="bursts, 1 to 10")
     p.add_argument("--spacing", type=_finite, required=True, metavar="MS", help="from the first burst to the second")
-    p.add_argument("--start", type=_finite, default=0.0, metavar="MS", help="when the first burst starts (default 0)")
-    p.add_argument("--growth", type=_finite, default=1.0, help="each gap over the previous one (default 1)")
-    p.add_argument("--rise", type=_finite, default=0.1, metavar="MS", help="each burst's rise (default 0.1)")
+    p.add_argument(
+        "--start",
+        type=_finite,
+        default=Train.start,
+        metavar="MS",
+        help=f"when the first burst starts (default {Train.start:g})",
+    )
+    p.add_argument(
+        "--growth",
+        type=_finite,
+        default=Train.growth,
+        help=f"each gap over the previous one (default {Train.growth:g})",
+    )
+    p.add_argument(
+        "--rise", type=_finite, default=Train.rise, metavar="MS", help=f"each burst's rise (default {Train.rise:g})"
+    )
     p.add_argument(
         "--dip",
         type=_finite,
-        default=0.1,
+        default=Train.dip,
         metavar="GAIN",
-        help="the gain between bursts, over the lower of the two peaks (default 0.1)",
+        help=f"the gain between bursts, over the lower of the two peaks (default {Train.dip:g})",
     )
-    p.add_argument("--taper", type=_finite, default=1.0, help="each peak over the previous one (default 1)")
-    p.add_argument("--tail", type=_finite, default=80.0, metavar="MS", help="the last burst's decay to 0 (default 80)")
+    p.add_argument(
+        "--taper", type=_finite, default=Train.taper, help=f"each peak over the previous one (default {Train.taper:g})"
+    )
+    p.add_argument(
+        "--tail",
+        type=_finite,
+        default=Train.tail,
+        metavar="MS",
+        help=f"the last burst's decay to 0 (default {Train.tail:g})",
+    )
     p.set_defaults(run=cmd_bursts)
 
     p = sub.add_parser("softer", parents=[_output()], help="write the same drum struck DB softer")
     p.add_argument("patch")
     p.add_argument("db", type=_finite, metavar="DB")
-    p.add_argument("--glide", type=_finite, default=2.0, help="the glide's exponent (default 2; 0 turns it off)")
-    p.add_argument("--contact", type=_finite, default=0.2, help="the contact exponent (default 0.2; 0 turns it off)")
+    p.add_argument(
+        "--glide",
+        type=_finite,
+        default=DEFAULT_GLIDE,
+        help=f"the glide's exponent (default {DEFAULT_GLIDE:g}; 0 turns it off)",
+    )
+    p.add_argument(
+        "--contact",
+        type=_finite,
+        default=DEFAULT_CONTACT,
+        help=f"the contact exponent (default {DEFAULT_CONTACT:g}; 0 turns it off)",
+    )
     p.set_defaults(run=cmd_softer)
 
     p = sub.add_parser(
@@ -384,13 +433,24 @@ def _edit_commands(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     )
     p.add_argument("patch")
     p.add_argument("--gap", type=_finite, required=True, metavar="MS", help="from the grace note to the main stroke")
-    p.add_argument("--grace", type=_finite, default=12.0, metavar="DB", help="how much softer the grace (default 12)")
-    p.add_argument("--glide", type=_finite, default=2.0, help="the grace's glide exponent, as softer's (default 2)")
+    p.add_argument(
+        "--grace",
+        type=_finite,
+        default=DEFAULT_GRACE_DB,
+        metavar="DB",
+        help=f"how much softer the grace (default {DEFAULT_GRACE_DB:g})",
+    )
+    p.add_argument(
+        "--glide",
+        type=_finite,
+        default=DEFAULT_GLIDE,
+        help=f"the grace's glide exponent, as softer's (default {DEFAULT_GLIDE:g})",
+    )
     p.add_argument(
         "--contact",
         type=_finite,
-        default=0.2,
-        help="the grace's contact exponent, as softer's (default 0.2)",
+        default=DEFAULT_CONTACT,
+        help=f"the grace's contact exponent, as softer's (default {DEFAULT_CONTACT:g})",
     )
     p.set_defaults(run=cmd_flam)
 
@@ -403,23 +463,28 @@ def _edit_commands(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     p.add_argument(
         "--growth",
         type=_finite,
-        default=1.0,
-        help="each gap over the one before; below 1 speeds up (default 1)",
+        default=Roll.growth,
+        help=f"each gap over the one before; below 1 speeds up (default {Roll.growth:g})",
     )
     p.add_argument(
         "--crescendo",
         type=_finite,
-        default=0.0,
+        default=Roll.crescendo,
         metavar="DB",
-        help="how much softer the first stroke (default 0)",
+        help=f"how much softer the first stroke (default {Roll.crescendo:g})",
     )
     p.add_argument(
         "--glide",
         type=_finite,
-        default=2.0,
-        help="the softer strokes' glide exponent, as softer's (default 2)",
+        default=DEFAULT_GLIDE,
+        help=f"the softer strokes' glide exponent, as softer's (default {DEFAULT_GLIDE:g})",
     )
-    p.add_argument("--contact", type=_finite, default=0.2, help="their contact exponent, as softer's (default 0.2)")
+    p.add_argument(
+        "--contact",
+        type=_finite,
+        default=DEFAULT_CONTACT,
+        help=f"their contact exponent, as softer's (default {DEFAULT_CONTACT:g})",
+    )
     p.set_defaults(run=cmd_roll)
 
     p = sub.add_parser(
