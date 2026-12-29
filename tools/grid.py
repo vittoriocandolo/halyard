@@ -335,7 +335,7 @@ def _bursts(add: Add) -> None:
                         .amp
                     )
                 except patch.PatchError:
-                    continue
+                    continue  # a rise too long for its spacing is refused, not clamped: no such train to measure
                 for drive in (0, 18):
                     add(
                         "bursts",
